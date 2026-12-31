@@ -11,7 +11,7 @@ export async function testBaslat(c){// c: {R3,C,O,kap,TUR,P}
   await(hazir??=R.init());
   const el=(t,o={},...k)=>{const e=document.createElement(t);for(const a in o)a==='on'?Object.entries(o.on).forEach(([n,f])=>e.addEventListener(n,f)):a in e?e[a]=o[a]:e.setAttribute(a,o[a]);e.append(...k);return e};
   const W=new R.World({x:0,y:-981/10*1,z:0});W.gravity.y=-981;W.numSolverIterations=8;W.timestep=ADIM;
-  const sahne=new T.Scene();sahne.background=new T.Color('#cfe4ec');sahne.add(new T.HemisphereLight(0xffffff,0x8fa3ab,2.4));const gun=new T.DirectionalLight(0xffffff,2);gun.position.set(-300,900,400);sahne.add(gun);
+  const sahne=new T.Scene();sahne.background=new T.Color('#cfe4ec');sahne.add(new T.HemisphereLight(0xffffff,0x8fa3ab,1.9));const gun=new T.DirectionalLight(0xffffff,1.5);gun.position.set(-300,900,400);sahne.add(gun);
   const saha=sahaKur(R,W,sahne);
   /* ---- robot ---- */
   const par=c.P.map(a=>({id:a.id,f:c.TUR[a.id].f,k:c.TUR[a.id],m:a.m.matrixWorld.clone(),kablo:a.kablo})),kut=new T.Box3();for(const a of par)kut.union(a.k.geo.boundingBox.clone().applyMatrix4(a.m));
