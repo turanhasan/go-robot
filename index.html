@@ -1,0 +1,27 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>GO Robot Atölyesi</title><link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body data-asama="1">
+<header>
+ <h1>GO Robot Atölyesi</h1>
+ <input id="ad" aria-label="Robotun adı" value="Yeni robot" maxlength="40">
+ <nav id="asama" aria-label="Adımlar"><button data-n="1" aria-current="step">1. Tasarla</button><button data-n="2">2. Kablola</button><button data-n="3">3. Robotu test et</button></nav>
+ <div class="grup t1"><button id="geri" title="Geri al (Ctrl+Z)">Geri al</button><button id="ileri" title="Yinele (Ctrl+Y)">Yinele</button></div>
+ <div class="grup sag"><button id="ornek">Örnek robot</button><button id="yeni">Yeni</button><button id="ac">Aç</button><button id="kaydet">Kaydet</button><button id="foto">Fotoğraf</button><button id="liste">Parça listesi</button><button id="adim" >Adım adım göster</button></div>
+ <input type="file" id="dosya" accept=".json" hidden>
+</header>
+<main>
+ <aside id="kablo"></aside>
+ <aside id="katalog"><div class="ara"><input id="ara" type="search" placeholder="Parça ara" aria-label="Parça ara"><select id="kit" aria-label="Kit sayısı"><option value="1">1 kit</option><option value="2">2 kit</option><option value="0">Sınırsız</option></select></div>
+ <nav id="sekme" aria-label="Parça türleri"></nav><div id="parcalar"></div><p id="yasal">Eğitim amaçlıdır, resmî VEX ürünü değildir. Parça modelleri VEX Robotics'e aittir.</p></aside>
+ <section id="sahne"><canvas id="c"></canvas>
+  <div id="yukle">Parçalar yükleniyor… <b id="yuzde">0</b></div>
+  <div id="ipucu" role="status"></div>
+  <div id="gorunum"><button data-g="iso">3B</button><button data-g="ust">Üst</button><button data-g="on">Ön</button><button data-g="yan">Yan</button><button data-g="sigdir">Sığdır</button></div>
+  <div id="arac" hidden></div>
+  <div id="adimlar" hidden><button id="a0" aria-label="Önceki adım">◀</button><input type="range" id="as" min="1" aria-label="Adım"><button id="a1" aria-label="Sonraki adım">▶</button><span id="at"></span><button id="ak">Kapat</button></div>
+  <div id="durum"></div>
+  <div id="test"></div>
+ </section>
+</main>
+<dialog id="d"><div id="di"></div><form method="dialog"><button class="ana">Kapat</button></form></dialog>
+<script type="module" src="uygulama.js"></script></body></html>
