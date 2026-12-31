@@ -8,7 +8,7 @@ const ACIK=new Set(['2,-1,1,0','2,1,1,0','-2,1,0,1','-2,-1,0,-1','-3,0,-1,0']);
 const HK=69.8,DUVAR=50.8;
 export const HEDEF={mor:[-609.6,304.8],mavi:[520.7,203.2],turuncu:[520.7,-203.2]};
 const YANARDAG=[685.8,-330.2],YTEPE=108,ISTIRIDYE=[-609.6,-304.8],BORU=[660.4,304.8],BORU_KAY=-36,RAYLAR=[209.55,412.75];
-const G=(u,f)=>((u<<16)|f)>>>0;export const GR={sabit:G(1,2|4|8),oyun:G(2,1|2|4|16|32),sasi:G(4,1|2|32),yoklama:G(8,1|32),kol:G(16,2),zemin:G(32,2|4|8)};
+const G=(u,f)=>((u<<16)|f)>>>0;export const GR={sabit:G(1,2|4|16|64),rampa:G(128,2|8|256),oyun:G(2,1|2|4|16|32|64|128),sasi:G(4,1|2),sasiAlt:G(256,32|128),kolAlt:G(256,32|128),teker:G(8,32|128),tekerYan:G(64,1|2),kol:G(16,1|2),zemin:G(32,2|8|256)};
 export const RENK={kirmizi:0xe02a30,yesil:0x2f9e44,acikyesil:0x97cb2f,canliyesil:0x46c53a,koyuyesil:0x23604a,limon:0xb7e81f,mavi:0x2f86ee,lacivert:0x1d3f8f,mor:0x5f35ad,turuncu:0xf9702a,siyah:0x25282b,koyu:0x55595d,gri:0x8f9599,acikgri:0xb9bdc0,beyaz:0xf3f4f5,sari:0xffe11f,krem:0xc08a58,terra:0xc95f22,seffaf:0x3f86d8,ten:0xf2cd8c,acikmavi:0xb4c3d6,kahve:0x71452c,pembe:0xd6249f,karo:0xc9cbc8,fume:0x545a5e,fume2:0x4a5054,camgobegi:0xa9bfd4,canakic:0x93a1b3,koyumavi:0x7d8da3,boru:0x2f7fd0};
 const KM=6.1,D=12.7,Pi=Math.PI;
 /* ---- GO biçimli hafif geometriler (hepsi y ekseni yukarı, tabanı y=0) ---- */
@@ -32,9 +32,11 @@ const yer=(x,y,z,a=0,rx=0,rz=0)=>new T.Matrix4().compose(new T.Vector3(x,y,z),ne
 export function sahaKur(R,W,sahne){
   const M={},mal=r=>M[r]??=new T.MeshStandardMaterial({color:RENK[r]??+r,roughness:.6}),kok=new T.Group();sahne.add(kok);const renkler=new Map(),nesne={},Y=new Demet();
   const sek=(s,o)=>s==='kutu'?R.ColliderDesc.cuboid(o[0]/20,o[1]/20,o[2]/20):s==='kure'?R.ColliderDesc.ball(o[0]/10):R.ColliderDesc.cylinder(o[1]/20,o[0]/10);
-  const carp=(g,s,o,x,y,z,gr,renk,ek)=>{const d=sek(s,o).setTranslation(x/10,y/10,z/10).setCollisionGroups(gr).setFriction(ek?.f??.4).setRestitution(.05);if(ek?.y!==undefined)d.setDensity(ek.y);if(ek?.a)d.setRotation({x:0,y:Math.sin(ek.a/2),z:0,w:Math.cos(ek.a/2)});const c=W.createCollider(d,g);if(ek?.kaygan)c.setFrictionCombineRule(R.CoefficientCombineRule.Min);if(renk)renkler.set(c.handle,renk);return c};
-  const sabit=W.createRigidBody(R.RigidBodyDesc.fixed()),S0=(s,o,x,y,z,renk,ek)=>carp(sabit,s,o,x,y,z,GR.sabit,renk,ek);
-  carp(sabit,'kutu',[4000,40,4000],0,-20,0,GR.zemin,null,{f:.6});
+  const carp=(g,s,o,x,y,z,gr,renk,ek)=>{const d=sek(s,o).setTranslation(x/10,y/10,z/10).setCollisionGroups(gr).setFriction(ek?.f??.4).setRestitution(.05);if(ek?.y!==undefined)d.setDensity(ek.y);if(ek?.a)d.setRotation({x:0,y:Math.sin(ek.a/2),z:0,w:Math.cos(ek.a/2)});const c=W.createCollider(d,g);if(ek?.kaygan||gr!==GR.zemin)c.setFrictionCombineRule(R.CoefficientCombineRule.Min);/* lastik engellere tırmanmasın */if(renk)renkler.set(c.handle,renk);return c};
+  const sabit=W.createRigidBody(R.RigidBodyDesc.fixed()),S0=(s,o,x,y,z,renk,ek)=>{const alcak=y+o[1]/2<14;if(alcak&&s==='kutu'&&!ek?.a){// alçak ray ve plaka: kenarı yuvarlak
+      const [a,h0,b]=o,y0=y-h0/2,h=Math.min(a,b)<14?h0-2:h0/* ince çıta: serbest arka tekerlek de aşabilsin */,k=Math.min(5,a*.38,b*.38),p=[];for(const i of [1,-1])for(const j of [1,-1])p.push((x+i*a/2)/10,y0/10,(z+j*b/2)/10,(x+i*a/2)/10,(y0+h*.3)/10,(z+j*b/2)/10,(x+i*(a/2-k))/10,(y0+h)/10,(z+j*(b/2-k))/10);
+      const c=W.createCollider(R.ColliderDesc.convexHull(new Float32Array(p)).setCollisionGroups(GR.rampa).setFriction(.9).setFrictionCombineRule(R.CoefficientCombineRule.Min),sabit);if(renk)renkler.set(c.handle,renk);return c}return carp(sabit,s,o,x,y,z,alcak?GR.rampa:GR.sabit,renk,{f:alcak?.9:.15,...ek})};/* alçak ray ve plakaların üstünden geçilir */
+  carp(sabit,'kutu',[4000,40,4000],0,-20,0,GR.zemin,null,{f:.9});
   const DIR=(x,z,h,r='koyuyesil',c=2.9)=>{Y.ek(direk(h,c),r,x,0,z);S0('silindir',[c,h],x,h/2,z,r)};
   /* karolar ve duvarlar: deliğe geçen kancalı kenar, dışarıda duran 12,7 mm kalın duvar */
   const var_=new Set(KAROLAR.map(k=>k.join())),nokta=[],ust=[],dik=new T.Shape(),Q=KARO/2;
@@ -47,7 +49,7 @@ export function sahaKur(R,W,sahne){
     kp.forEach((p,n)=>{const q=kp[(n+1)%kp.length];cizgi.push(x+p.x,.25,z-p.y,x+q.x,.25,z-q.y)});
     for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const ka=Math.abs(a)===3,kb=Math.abs(b)===3;if((ka&&Math.abs(b)===2)||(kb&&Math.abs(a)===2))continue;for(const s of [6.35,-6.35])for(const t of [6.35,-6.35]){const X=a*50.8+s,Z=b*50.8+t;if(Math.abs(X)<Q&&Math.abs(Z)<Q)nokta.push(x+X,z+Z);if(ka&&kb&&Math.abs(X)<Q&&Math.abs(Z)<Q)nokta.push(x+X-Math.sign(X)*0,z+Z)}}
     for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]])if(!var_.has([i+di,j+dj].join())){const X=x+di*Q,Z=z-dj*Q,o=di?[12.7,DUVAR,KARO-1]:[KARO-1,DUVAR,12.7],mx=X+di*6.35,mz=Z-dj*6.35;if(ACIK.has([i,j,di,dj].join())){S0('kutu',o,mx+di*6,DUVAR/2,mz-dj*6,null);continue}
-      const a=di?(di>0?Pi/2:-Pi/2):(dj>0?Pi:0);Y.ek(duvarG,'karo',X,-12.6,Z,0,a);S0('kutu',o,mx,DUVAR/2,mz,'beyaz',{f:.08,kaygan:1});/* lastik düz duvara tırmanmasın */
+      const a=di?(di>0?Pi/2:-Pi/2):(dj>0?Pi:0);Y.ek(duvarG,'karo',X,-12.6,Z,0,a);S0('kutu',di?[42.7,DUVAR,KARO-1]:[KARO-1,DUVAR,42.7],mx+di*15,DUVAR/2,mz-dj*15,'beyaz',{f:.08,kaygan:1});/* lastik düz duvara tırmanmasın */
       for(const s of [1,-1]){Y.ek(di?kutu(7,.5,36):kutu(36,.5,7),'gri',mx+(di?0:s*101.6),DUVAR-.3,mz+(di?s*101.6:0));ust.push(mx+(di?0:s*133.35),mz+(di?s*133.35:0))}for(let k=-5.5;k<=5.5;k++)ust.push(mx+(di?0:k*D),mz+(di?k*D:0))}}
   {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(cizgi,3));kok.add(new T.LineSegments(g,new T.LineBasicMaterial({color:0x8b9093})))}
   const halk=new T.RingGeometry(2.1,3.9,12).rotateX(-Pi/2),daire=new T.CircleGeometry(2.1,10).rotateX(-Pi/2),nm=new T.MeshBasicMaterial({color:0x7c8286}),nm2=new T.MeshBasicMaterial({color:0xa2a7aa}),mt=new T.Matrix4(),hep=[];
@@ -55,7 +57,7 @@ export function sahaKur(R,W,sahne){
   for(const [g,m] of [[daire,nm],[halk,nm2]]){const n=new T.InstancedMesh(g,m,hep.length);hep.forEach((p,i)=>n.setMatrixAt(i,mt.makeTranslation(...p)));kok.add(n)}
 
   /* rampalar: hepsi katı, robot üstünden geçer */
-  const RK=(L,En,h,e,r,x,z,yon,ew=e)=>{const p=[];for(const [a,b,y] of [[L/2,En/2,0],[L/2-e,En/2-ew,h]])for(const i of [1,-1])for(const j of [1,-1])p.push((x+(yon?j*b:i*a))/10,y/10,(z+(yon?i*a:j*b))/10);const c=W.createCollider(R.ColliderDesc.convexHull(new Float32Array(p)).setCollisionGroups(GR.sabit).setFriction(.6),sabit);renkler.set(c.handle,r)};
+  const RK=(L,En,h,e,r,x,z,yon,ew=e)=>{const p=[];for(const [a,b,y] of [[L/2,En/2,0],[L/2-e,En/2-ew,h]])for(const i of [1,-1])for(const j of [1,-1])p.push((x+(yon?j*b:i*a))/10,y/10,(z+(yon?i*a:j*b))/10);const c=W.createCollider(R.ColliderDesc.convexHull(new Float32Array(p)).setCollisionGroups(GR.rampa).setFriction(.9),sabit);renkler.set(c.handle,r)};
   const pim=(x,y,z,r='gri')=>Y.ek(disk(3.1,.6),r,x,y,z);
   const kare=(k,x,z,kenar)=>{Y.ek(rampa(HK,HK,3,4),k,x,0,z);RK(HK,HK,3,4,k,x,z);for(const s of [1,-1]){pim(x+(kenar?-1:s)*6.35,2.9,z-s*6.35);for(const t of [1,-1])Y.ek(daire,'koyu',x+s*25.4,3.1,z+t*25.4)}};
   for(const k in HEDEF)kare(k,HEDEF[k][0],HEDEF[k][1],k!=='mor');
@@ -63,7 +65,7 @@ export function sahaKur(R,W,sahne){
   const serit=(x,z,r)=>{const L=127,W2=50.8;Y.ek(rampa(L,W2,6.35,2.5,18),r,x,0,z,0,Pi/2);RK(L,W2,6.35,2.5,r,x,z,1,18);for(const s of [1,-1])for(let k=-4.5;k<5;k++)Y.ek(k%4===.5||Math.abs(k)===4.5?disk(3,.3):halka(2.3,.5),k%4===.5||Math.abs(k)===4.5?'gri':'koyu',x+s*6.35,6.35,z+k*D,k%4===.5||Math.abs(k)===4.5?0:Pi/2)};
   const mavi=(x,z,yon)=>{ // yon: yatık yüzün baktığı taraf (0:+Z 1:+X 2:-Z 3:-X); x,z şeridin ortası
     const o=yer(x,0,z,yon*Pi/2),g=bir('mavi',()=>new T.ExtrudeGeometry(new T.Shape([[-12.7,0],[12.7,0],[12.7,1.2],[0,6.35],[-12.7,6.35]].map(a=>new T.Vector2(...a))),{depth:62.9,bevelEnabled:false}).translate(0,0,-31.45).rotateY(-Pi/2));Y.ek(g,'mavi',0,0,0,0,0,0,o);for(let k=-1.5;k<2;k++)Y.ek(Math.abs(k)===.5?disk(3,.3):halka(2.3,.5),Math.abs(k)===.5?'gri':'lacivert',k*D,6.35,-6.35,Math.abs(k)===.5?0:Pi/2,0,0,o);
-    const v=new T.Vector3(),p=[];for(const s of [31.4,-31.4])for(const [y,q] of [[0,-12.7],[0,12.7],[6.35,-12.7],[6.35,0],[1,12.7]]){v.set(s,y,q).applyMatrix4(o);p.push(v.x/10,v.y/10,v.z/10)}renkler.set(W.createCollider(R.ColliderDesc.convexHull(new Float32Array(p)).setCollisionGroups(GR.sabit).setFriction(.6),sabit).handle,'mavi')};
+    const v=new T.Vector3(),p=[];for(const s of [31.4,-31.4])for(const [y,q] of [[0,-12.7],[0,12.7],[6.35,-12.7],[6.35,0],[1,12.7]]){v.set(s,y,q).applyMatrix4(o);p.push(v.x/10,v.y/10,v.z/10)}renkler.set(W.createCollider(R.ColliderDesc.convexHull(new Float32Array(p)).setCollisionGroups(GR.rampa).setFriction(.9),sabit).handle,'mavi')};
   /* karoya göre yazım: E(parça,renk,x,y,z,ry,rx,rz) */
   const karo=(u,w)=>{const X=u*KARO,Z=-w*KARO;return{X,Z,o:(x,y,z,a=0,rx=0,rz=0)=>yer(X+x,y,Z+z,a,rx,rz),E:(g,r,x,y,z,ry=0,rx=0,rz=0)=>Y.ek(g,r,X+x,y,Z+z,rx,ry,rz),D:(x,z,h,r,c)=>DIR(X+x,Z+z,h,r,c),S:(s,o,x,y,z,r,ek)=>S0(s,o,X+x,y,Z+z,r,ek),M:(x,z,y)=>mavi(X+x,Z+z,y)}};
   const P90=Pi/2,cubuk=(n,k=KM)=>plak(n,1,k),tak=(o,l)=>{for(const [g,r,x=0,y=0,z=0,ry=0,rx=0,rz=0] of l)Y.ek(g,r,x,y,z,rx,ry,rz,o)};
@@ -154,7 +156,9 @@ export function sahaKur(R,W,sahne){
    {k.D(-107.95,44.45,40,'canliyesil',3.4);E(pence(12.5),'koyuyesil',-110,32,56,P90+3.1);E(pence(12.5),'canliyesil',-92,45,56,-.46+Pi);for(const [r,x,y,z,a,h] of [['koyuyesil',-120,38,58,-2.5,26],['canliyesil',-92,50,30,2.3,28],['limon',-95,40,58,.6,14]])E(direk(h,2.8),r,x,y,z,a,P90);E(direk(26),'canliyesil',-74.4,44,61);k.S('kutu',[40,58,40],-107,29,45,'canliyesil')}}
 
   /* hareketli nesneler */
-  const cisim=(ad,x,y,z,ay)=>{const d=R.RigidBodyDesc.dynamic().setTranslation(x/10,y/10,z/10).setLinearDamping(ay?.ld??.05).setAngularDamping(ay?.ad??.2).setCcdEnabled(true);if(ay?.t)d.enabledTranslations(...ay.t);if(ay?.r)d.enabledRotations(...ay.r);const b=W.createRigidBody(d),g=new T.Group();kok.add(g);return nesne[ad]={ad,b,g,d:new Demet(),ilk:[x/10,y/10,z/10],tut:null}};
+  const cisim=(ad,x,y,z,ay)=>{const d=R.RigidBodyDesc.dynamic().setTranslation(x/10,y/10,z/10).setLinearDamping(ay?.ld??.05).setAngularDamping(ay?.ad??.2);if(ay?.t)d.enabledTranslations(...ay.t);if(ay?.r)d.enabledRotations(...ay.r);const b=W.createRigidBody(d),g=new T.Group();kok.add(g);return nesne[ad]={ad,b,g,d:new Demet(),ilk:[x/10,y/10,z/10],tut:null}};
+  // raydaki cisim: eksen boyunca, uç sınırları arasında kayar
+  const ray_=(n,e,alt,ust)=>{const [x,y,z]=n.ilk,b=W.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(x,y,z)),j=W.createImpulseJoint(R.JointData.prismatic({x:0,y:0,z:0},{x:0,y:0,z:0},e),b,n.b,true);j.setLimits(alt,ust);j.setContactsEnabled(false)};
   const C=(n,s,o,r,x,y,z,ek)=>carp(n.b,s,o,x,y,z,GR.oyun,r,{y:1,...ek});
   const KU=(n,p,r)=>{const c=W.createCollider(R.ColliderDesc.convexHull(new Float32Array(p.map(v=>v/10))).setCollisionGroups(GR.oyun).setDensity(1).setFriction(.4).setRestitution(.05),n.b);renkler.set(c.handle,r)};
   // direk aralıkları resmî Lab 4 çiziminden: mavi ±12,7; mor ±6,35; turuncu 2×4 plaka üstünde ±6,35 × ±19,05
@@ -163,7 +167,7 @@ export function sahaKur(R,W,sahne){
     if(ad==='mavi'){d.ek(plak(3,3),'siyah',0,57,0);C(n,'kutu',[37.7,6.1,37.7],'siyah',0,60,0)}
     else if(ad==='mor')for(const s of [1,-1]){const p=[[-15,4],[15,4],[13,40],[6,68],[-6,68],[-13,40]].map(([a,b])=>[a,s*b]);if(s<0)p.reverse();d.ek(cok(p,5),'acikmavi',0,57,0);KU(n,p.flatMap(([a,b])=>[a,57,b,a,62,b]),'acikmavi')}
     else{d.ek(kutu(25,3,50.8),'turuncu',0,57,0).ek(bir('baslik',()=>new T.CylinderGeometry(25.4,25.4,25,24,1,false,0,Pi).rotateZ(Pi/2)),'turuncu',0,59.5,0);const p=[];for(let k=0;k<=8;k++)for(const q of [12.5,-12.5])p.push(q,59.5+Math.sin(k*Pi/8)*25.4,Math.cos(k*Pi/8)*25.4);for(const a of [25.4,-25.4])for(const q of [12.5,-12.5])p.push(q,57,a);KU(n,p,'turuncu')}return n};
-  sensor('turuncu',-101.6);sensor('mor',0);sensor('mavi',101.6);
+  for(const [ad,z] of [['turuncu',-101.6],['mor',0],['mavi',101.6]]){const b=sensor(ad,z).b;for(let i=0;i<b.numColliders();i++){const c=b.collider(i);c.setDensity(c.density()*.32)}}// gerçek parçalar içi boş: sensör yaklaşık 50 g
 
   /* istiridye: alt çanak (ters kubbe), üst kapak ve inci (25 mm bilye) */
   {const [x,z]=ISTIRIDYE,ters=bir('canakK',()=>new T.SphereGeometry(50.8,40,8,0,Pi*2,Pi/2,Pi/2).scale(1,19/50.8,1));
@@ -173,18 +177,18 @@ export function sahaKur(R,W,sahne){
    for(let q=0;q<4;q++){const a=q*P90+Pi/4;Y.ek(disk(2.6,8),'gri',x+Math.cos(a)*9.5,20.5,z+Math.sin(a)*9.5);S0('silindir',[2.6,8],x+Math.cos(a)*9.5,24.5,z+Math.sin(a)*9.5,'gri')}
    for(const s of [1,-1])Y.ek(yatik(6.3,12),s>0?'siyah':'gri',x+s*7,33,z-52,0,P90).ek(kutu(12,12,14),s>0?'siyah':'gri',x+s*7,22,z-46);
    // kapak başlangıcı: menteşe ekseni (y 33, z -52)
-   const n=cisim('kapak',x,33,z-52,{ad:.6}),m=52;n.d.ek(kubbe(50.8,20),'acikmavi',0,11.5,m).ek(bir('kenarK',()=>0),'acikmavi',0,8.6,m);for(const a of [0,1,2,3])n.d.ek(kutu(34,1.2,2.4),'koyumavi',Math.cos(a*P90+.0)*24,29.4,m+Math.sin(a*P90)*24,0,-a*P90,-.18);for(const a of [0,1,2,3])n.d.ek(disk(4,1),'koyumavi',Math.cos(a*P90+.35)*43,18.2,m+Math.sin(a*P90+.35)*43);
+   const n=cisim('kapak',x,33,z-52,{ad:.6}),m=52;n.b.setGravityScale(.6);n.d.ek(kubbe(50.8,20),'acikmavi',0,11.5,m).ek(bir('kenarK',()=>0),'acikmavi',0,8.6,m);for(const a of [0,1,2,3])n.d.ek(kutu(34,1.2,2.4),'koyumavi',Math.cos(a*P90+.0)*24,29.4,m+Math.sin(a*P90)*24,0,-a*P90,-.18);for(const a of [0,1,2,3])n.d.ek(disk(4,1),'koyumavi',Math.cos(a*P90+.35)*43,18.2,m+Math.sin(a*P90+.35)*43);
    n.d.ek(kutu(24,10,14),'siyah',0,2,m+50).ek(bir('dil',()=>{const g=cok([[-13,0],[13,0],[12,26],[5,50],[-5,50],[-12,26]].map(([a,b])=>[a,b]),9);return g}),'acikmavi',0,-1,m+50,.42);
-   for(let q=0;q<16;q++){const a=q*Pi/8;C(n,'kutu',[4,14,19],'acikmavi',Math.cos(a)*47,13,m+Math.sin(a)*47,{y:.3,a:-a})}C(n,'silindir',[34,5],'acikmavi',0,27.5,m,{y:.3});/* kapağın içi boş, inci sığar */C(n,'kutu',[25,7,20],'acikmavi',0,1,m+59,{y:.3});C(n,'kutu',[18,7,26],'acikmavi',0,-8,m+80,{y:.3});
+   for(let q=0;q<16;q++){const a=q*Pi/8;C(n,'kutu',[4,14,19],'acikmavi',Math.cos(a)*47,13,m+Math.sin(a)*47,{y:.4,a:-a})}C(n,'silindir',[34,5],'acikmavi',0,27.5,m,{y:.4});/* kapağın içi boş, inci sığar */C(n,'kutu',[25,7,20],'acikmavi',0,1,m+59,{y:.4});C(n,'kutu',[18,7,26],'acikmavi',0,-8,m+80,{y:.4});
    const jj=W.createImpulseJoint(R.JointData.revolute({x:0,y:0,z:0},{x:0,y:0,z:0},{x:1,y:0,z:0}),W.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(x/10,3.3,(z-52)/10)),n.b,true);jj.setContactsEnabled?.(false);jj.setLimits?.(-1.95,0);
    const p=cisim('inci',x,38.4,z,{ad:2});p.d.ek(bir('inci',()=>new T.SphereGeometry(12.5,28,18)),0xf4f4f0).ek(disk(3,.6),'gri',0,12.2,0);C(p,'kure',[12.5],0xf4f4f0,0,0,0);p.manyetik=true;p.r=12.5}
 
   /* türbinler: 1×8 ray ×3, durdurma pimleri; maça rayın +Z ucunda başlar */
-  RAYLAR.forEach((x,i)=>{const z=KARO;for(const q of [-101.6,0,101.6])Y.ek(ray(8),'koyu',x,0,z+q,0,P90);S0('kutu',[9,6,KARO],x,3,z,'koyu');for(const q of [120.65,-120.65]){Y.ek(disk(2.2,6),'gri',x,6,z+q);S0('silindir',[2.4,6],x,9,z+q,'gri')}
+  RAYLAR.forEach((x,i)=>{const z=KARO;for(const q of [-101.6,0,101.6])Y.ek(ray(8),'koyu',x,0,z+q,0,P90);S0('kutu',[9,6,KARO],x,3,z,'koyu');for(const q of [120.65,-120.65]){Y.ek(disk(2.2,6),'gri',x,6,z+q)}
     for(const s of [1,-1]){Y.ek(cubuk(6),'kirmizi',x-D,0,z+s*69.85,0,P90);S0('kutu',[12.3,6.1,76],x-D,3.05,z+s*69.85,'kirmizi');for(const q of [25.4,-25.4])pim(x-D,6.1,z+s*69.85+q)}Y.ek(cubuk(4),'beyaz',x-D,0,z,0,P90);S0('kutu',[12.3,6.1,50],x-D,3.05,z,'beyaz');for(const q of [6.35,-6.35])pim(x-D,6.1,z+q);
-    const RO=29.2,n=cisim('turbin'+(i+1),x,6.5,z+106,{ld:12,t:[false,false,true],r:[false,false,false]});n.orta=z;n.sinir=106;n.d.ek(kutu(14,13,25),'gri',0,0,0).ek(plak(2,1,6),'gri',3,17,0,0,P90,P90).ek(kutu(5,14,22),'gri',6,8,0);for(const s of [6.35,-6.35])n.d.ek(yatik(3,17),'koyu',0,7,s,0,P90);
+    const RO=29.2,n=cisim('turbin'+(i+1),x,6.5,z+106,{ld:5,t:[false,false,true],r:[false,false,false]});n.orta=z;n.sinir=106;n.d.ek(kutu(14,13,25),'gri',0,0,0).ek(plak(2,1,6),'gri',3,17,0,0,P90,P90).ek(kutu(5,14,22),'gri',6,8,0);for(const s of [6.35,-6.35])n.d.ek(yatik(3,17),'koyu',0,7,s,0,P90);
     const H=45.5;n.d.ek(bir('cember',()=>new T.CylinderGeometry(RO,RO,12,48,1,true).rotateZ(P90)),'gri',0,H,0).ek(bir('cember2',()=>new T.CylinderGeometry(26.6,26.6,12,48,1,true).rotateZ(P90)),'gri',0,H,0);for(const s of [1,-1])n.d.ek(bir('yuz',()=>new T.RingGeometry(26.6,RO,48)),'gri',s*6,H,0,0,s*P90);for(let q=0;q<4;q++)n.d.ek(kutu(4,25,3),'gri',-4,H+0*q,0,q*P90+Pi/4);
-    n.pervane=new T.Group();n.pervane.position.set(1,H,0);n.g.add(n.pervane);const p=new Demet();p.ek(yatik(4.2,8),'acikmavi',0,0,0,0,P90).ek(yatik(2.2,13),'turuncu',0,0,0,0,P90);for(let q=0;q<6;q++)p.ek(bir('kanat',()=>new T.BoxGeometry(1.4,20,10).rotateY(.55).translate(0,14.5,0)),'acikmavi',0,0,0,q*Pi/3);p.bas(n.pervane,mal);C(n,'kutu',[14,15,25],'gri',0,8,0,{y:.4});C(n,'kutu',[12,54,44],'gri',0,H,0,{y:.4})});
+    n.pervane=new T.Group();n.pervane.position.set(1,H,0);n.g.add(n.pervane);const p=new Demet();p.ek(yatik(4.2,8),'acikmavi',0,0,0,0,P90).ek(yatik(2.2,13),'turuncu',0,0,0,0,P90);for(let q=0;q<6;q++)p.ek(bir('kanat',()=>new T.BoxGeometry(1.4,20,10).rotateY(.55).translate(0,14.5,0)),'acikmavi',0,0,0,q*Pi/3);p.bas(n.pervane,mal);C(n,'kutu',[14,15,25],'gri',0,8,0,{y:1.2});C(n,'kutu',[12,54,44],'gri',0,H,0,{y:1.2})});
   for(const r of ['gri','acikmavi','camgobegi'])mal(r).side=T.DoubleSide;
 
   /* boru hattı (2,-1): üç parça; ortadaki raylarında -X yönüne kaymış başlar */
@@ -199,15 +203,15 @@ export function sahaKur(R,W,sahne){
    // dört siyah pençe
    const pg=bir('pencek',()=>{const l=[[-15,12.8],[-15,24],[-6,31],[6,36],[18,38.5],[28,39],[28,30],[14,27],[8,20],[-2,20],[-4,12.8]],s=new T.Shape(l.map(a=>new T.Vector2(...a)));return new T.ExtrudeGeometry(s,{depth:25,bevelEnabled:false}).translate(0,0,-12.5)});
    for(const s of [1,-1]){E(pg,'siyah',0,0,s*76.2);E(pg,'siyah',101.6,0,s*76.2,Pi);for(const q of [6.35,-6.35]){E(disk(3.4,8),'gri',-6.35,6,s*76.2+q);E(disk(3.4,8),'gri',107.95,6,s*76.2+q)}k.S('kutu',[26,30,25],-2,21,s*76.2,'siyah');k.S('kutu',[26,30,25],103.6,21,s*76.2,'siyah')}
-   const n=cisim('boru',x+BORU_KAY,12.8,z,{ld:12,t:[true,false,false],r:[false,false,false]});n.tam=x/10;const o=yer(0,EK-12.8,0);tup(n.d,o);for(const s of [1,-1]){for(const q of [47.6,53.9])n.d.ek(plak(4,2),'siyah',0,0,s*q-3.05,P90,0,0,o);n.d.ek(kutu(25,10,14),'gri',0,-4,s*46)}
+   const n=cisim('boru',x+BORU_KAY,12.8,z,{ld:12,t:[true,false,false],r:[false,false,false]});n.tam=x/10;ray_(n,{x:1,y:0,z:0},0,-BORU_KAY/10);const o=yer(0,EK-12.8,0);tup(n.d,o);for(const s of [1,-1]){for(const q of [47.6,53.9])n.d.ek(plak(4,2),'siyah',0,0,s*q-3.05,P90,0,0,o);n.d.ek(kutu(25,10,14),'gri',0,-4,s*46)}
    C(n,'kutu',[50,25,114],'lacivert',0,EK-12.8,0,{y:.3});C(n,'kutu',[25,44,101],'lacivert',0,EK-16.8,0,{y:.3});
    // çaydanlık (dalgıç balığı)
    k.D(120.65,95.25,54,'koyuyesil',3.4);const b=k.o(127,72,92,-.35);for(const s of [1,-1])Y.ek(plak(4,3),'ten',0,0,s*9.5-3,P90,0,0,b);tak(b,[[kutu(38,10,12),'siyah',8,12,0],[kutu(10,30,12),'siyah',-19,-14,0],[yatik(6.3,9),'gri',-8,-4,17],[dk('b3',plak(3),.8),'beyaz',30,4,-3],[kutu(6,18,8),'turuncu',-22,18,0],[plak(3),'acikmavi',-32,16,0,P90],[bir('hortum',()=>new T.TorusGeometry(18,3.7,8,22,Pi)),'siyah',-4,34,0]]);k.S('kutu',[56,42,24],127,72,92,'ten',{a:-.35})}
   Y.bas(kok,mal);for(const k in nesne)nesne[k].d.bas(nesne[k].g,mal);
 
   const S={kok,nesne,renkler,sabit,
-    adimSonu(){for(const k of ['turbin1','turbin2']){const n=nesne[k],p=n.b.translation(),z=T.MathUtils.clamp(p.z,(n.orta-n.sinir)/10,(n.orta+n.sinir)/10);if(z!==p.z){n.b.setTranslation({x:p.x,y:p.y,z},true);n.b.setLinvel({x:0,y:0,z:0},true)}}
-      const b=nesne.boru,p=b.b.translation(),x=T.MathUtils.clamp(p.x,b.tam+BORU_KAY/10,b.tam);if(x!==p.x){b.b.setTranslation({x,y:p.y,z:p.z},true);b.b.setLinvel({x:0,y:0,z:0},true)}},
+    // türbin rayın ucuna gelince durur (yer değiştirmeden, yalnızca hızı kesilerek)
+    adimSonu(){for(const k of ['turbin1','turbin2']){const n=nesne[k],z=n.b.translation().z*10-n.orta,v=n.b.linvel().z;if(z>n.sinir&&v>0||z<-n.sinir&&v<0)n.b.setLinvel({x:0,y:0,z:0},true)}},
     ciz(dt){for(const k in nesne){const n=nesne[k],p=n.b.translation(),q=n.b.rotation();n.g.position.set(p.x*10,p.y*10,p.z*10);n.g.quaternion.set(q.x,q.y,q.z,q.w)}for(const k of ['turbin1','turbin2'])if(S.hizali(k))nesne[k].pervane.rotation.x+=dt*5},
     hizali:k=>Math.abs(nesne[k].b.translation().z*10-nesne[k].orta)<14,
     kapakAci(){const q=nesne.kapak.b.rotation();return-2*Math.atan2(q.x,q.w)*57.2958},
