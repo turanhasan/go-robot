@@ -50,17 +50,13 @@ dialog h2{margin:0 0 10px;font-size:19px}table{width:100%;border-collapse:collap
 
 #yasal{margin:0;padding:8px 10px;font-size:11px;line-height:1.35;color:#5b6b73;border-top:1px solid #d9e1e5;flex:none}
 
-.k-panel{position:absolute;right:12px;top:58px;bottom:12px;width:min(410px,calc(100% - 24px));background:#fff;border:1px solid var(--c);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;z-index:3}
-#test.kodlu .t-kurkap{display:none}#test.kodlu .t-alt{left:12px;right:434px;transform:none;max-width:none;justify-content:center}
-.k-ust{display:flex;gap:6px;flex-wrap:wrap}.k-ust .ana{flex:1}.k-palet{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.k-palet strong{width:52px;font-size:13px}
-#test .k-panel button{touch-action:manipulation}.k-palet button{padding:2px 8px;min-height:30px;font-size:13px;color:#fff;border:0}
-.k-surus{--r:#1f6fc4}.k-motor{--r:#6b3fb5}.k-akis{--r:#a85a00}.k-palet button{background:var(--r)}.k-palet button:hover{filter:brightness(1.12);background:var(--r)}
-.k-not{margin:0;font-size:13px;color:var(--k2)}.k-not:empty{display:none}
-.k-lis{flex:1;overflow:auto;background:var(--a);border-radius:8px;padding:8px;min-height:90px}.k-bos{margin:10px;color:var(--k2)}
-.k-blok{background:var(--r);color:#fff;border-radius:8px;margin-bottom:5px;border:2px solid transparent}.k-blok.sec{border-color:var(--k)}.k-blok.su-an{border-color:#ffd400;box-shadow:0 0 0 2px #ffd400}.k-blok.tasinan{opacity:.45}
-.k-sat{display:flex;align-items:center;gap:2px;padding:4px}.k-alan{flex:1;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:14px}.k-alan input{width:66px;border:0;border-radius:6px;padding:4px 6px}.k-alan select{border:0;padding:4px;max-width:190px}.k-alan input,.k-alan select{color:var(--k);background:#fff}
-.k-sat>button{background:none;border:0;color:#fff;padding:0;width:26px;min-height:32px;font-size:16px}.k-sat>button:hover{background:#ffffff30}#test .k-sat>.k-tut{cursor:grab;touch-action:none}
-.k-ic{margin:0 6px 6px 16px;padding:6px;background:#ffffff40;border-radius:6px;min-height:34px}.k-ic small{font-size:13px}.k-cizgi{height:4px;background:var(--v);border-radius:2px;margin:3px 0}
-.calisiyor .k-palet,.calisiyor .k-sat>button{pointer-events:none;opacity:.55}
+.k-panel{position:absolute;right:12px;top:58px;bottom:12px;width:min(780px,56%);background:#fff;border:1px solid var(--c);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;z-index:3}.k-panel[hidden]{display:none}
+#test.kodlu .t-kurkap{display:none}#test.kodlu .t-alt{left:12px;right:calc(min(780px,56%) + 24px);transform:none;max-width:none;justify-content:center}
+.k-ust{display:flex;gap:6px;flex-wrap:wrap}.k-ust .ana{min-width:104px}.k-ust button:last-child{margin-left:auto}.k-not{margin:0;font-size:13px;color:var(--k2)}.k-not:empty{display:none}
+.k-orta{flex:1;display:flex;min-height:120px;border:1px solid var(--c);border-radius:8px;overflow:hidden}.k-alan{flex:1;min-width:0;position:relative}
+.k-grup{width:70px;overflow:auto;border-right:1px solid var(--c);flex:none}#test .k-grup button{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;border:0;border-radius:0;background:none;padding:7px 2px;font-size:11.5px;color:var(--k)}#test .k-grup button:hover,#test .k-grup [aria-current=true]{background:var(--a)}.k-grup i{width:20px;height:20px;border-radius:50%;border:1px solid #0003}
+.k-kons{display:flex;gap:8px;align-items:flex-start;font-size:13px}.k-konsol{flex:1;margin:0;height:62px;overflow:auto;background:var(--a);border-radius:8px;padding:6px 8px;font:13px/1.35 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+#test .k-alan .blocklyText.blocklyText.blocklyText{fill:#000!important}#test .k-alan .b-arti{font-size:26px;font-weight:700}.k-alan .blocklyMainBackground{stroke:#0000}.k-alan .blocklyFlyoutBackground{fill:#f7f9fa;fill-opacity:1}.k-alan .blocklyDropdownRect{fill:#ffffff70!important}.k-alan .k-baslik .blocklyFlyoutLabelText,.k-alan .k-baslik{font-weight:600}
+.calisiyor .k-alan{pointer-events:none}
 .t-disli{border-top:1px solid var(--c);margin-top:8px;padding-top:8px}.t-disli p{margin:4px 0}
-@media(max-width:900px){.k-panel{top:auto;height:58%;width:auto;left:8px;right:8px;bottom:8px}#test.kodlu .t-alt,#test.kodlu .t-puan{display:none}}
+@media(max-width:900px){.k-panel{top:auto;height:62%;width:auto;left:8px;right:8px;bottom:8px}#test.kodlu .t-alt,#test.kodlu .t-puan{display:none}}

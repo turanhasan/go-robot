@@ -1,0 +1,75 @@
+// Blok sözlüğü. Komutlar, sıraları, varsayılan değerleri ve renkleri VEXcode GO ile aynıdır.
+// Yazım: {AD:liste} açılır liste, {AD#5} sayı, {AD$yazı} yazı, {AD?} koşul, {AD>} iç bloklar, {AD!tür} ▶ eki, {AD@tür} değişken
+export const LISTE={
+  surus:[['fwd','forward','ileri'],['rev','reverse','geri']],donus:[['right','right','sağa'],['left','left','sola']],uzun:[['mm','mm','mm'],['in','inches','inç']],
+  neye:[['object','object','nesne'],['crash','crash','çarpışma']],fren:[['brake','brake','fren'],['coast','coast','boşta'],['hold','hold','tut']],
+  kol:[['up','up','yukarı'],['down','down','aşağı']],aci:[['degrees','degrees','derece'],['turns','turns','tur']],eksen:[['x','x','x'],['y','y','y'],['z','z','z']],
+  mik:[['magnet','magnet','mıknatıs']],mikd:[['boost','boost','güçlendir'],['drop','drop','bırak']],sure:[['short','short','kısa'],['medium','medium','orta'],['long','long','uzun']],
+  led:[['bumper','bumper','tampon']],ledr:[['red','red','kırmızı'],['green','green','yeşil'],['off','off','kapalı']],bas:[['pressed','pressed','basılınca'],['released','released','bırakılınca']],
+  ac:[['on','on','aç'],['off','off','kapat']],menzil:[['near','near','yakın'],['far','far','uzak']],renk:[['red','red','kırmızı'],['green','green','yeşil'],['blue','blue','mavi']],
+  duy:[['1','1','1'],['0.1','0.1','0.1'],['0.01','0.01','0.01'],['0.001','0.001','0.001'],['all','All Digits','Tüm basamaklar']],yazr:[['black','black','siyah'],['red','red','kırmızı'],['green','green','yeşil'],['blue','blue','mavi']],
+  islem:[['+','+','+'],['-','−','−'],['*','×','×'],['/','÷','÷']],kars:[['==','=','='],['<','<','<'],['<=','≤','≤'],['>','>','>'],['>=','≥','≥']],aralik:[['<','<','<'],['<=','≤','≤'],['>','>','>'],['>=','≥','≥']],
+  veya:[['and','and','ve'],['or','or','veya']],fonk:['abs','floor','ceiling','sqrt','sin','cos','tan','asin','acos','atan','ln','log','e ^','10 ^','negate'].map(x=>[x,x,x]),tip:[['text','text','yazı'],['number','number','sayı']],
+  dogru:[['true','true','doğru'],['false','false','yanlış']],motor:null};
+const S='#77b2ff',A='#73c7ca',M='#a8bcf6',L='#f18d8d',P='#b3adf2',K='#f1ae34',O='#f2cd16',I='#4ad367',D='#f2a579',Y='#c6c6c6';
+// ad: [biçim, renk, İngilizce, Türkçe]  biçim: c komut, u son komut, h başlangıç, b koşul, n değer
+export const BLOK={
+  drive:['c',S,'drive {Y:surus}','{Y} sür'],drive_for:['c',S,'drive {Y:surus} for {N#100} {B:uzun} {W!w}','{Y} {N} {B} sür {W}'],drive_until:['c',S,'drive {Y:surus} until {K:neye} {W!w}','{K} olana kadar {Y} sür {W}'],
+  turn:['c',S,'turn {Y:donus}','{Y} dön'],turn_for:['c',S,'turn {Y:donus} for {N#90} degrees {W!w}','{Y} {N} derece dön {W}'],turn_to_heading:['c',S,'turn to heading {N#90} degrees {W!w}','{N} derece yönüne dön {W}'],turn_to_rotation:['c',S,'turn to rotation {N#90} degrees {W!w}','{N} derece dönüş açısına dön {W}'],stop_driving:['c',S,'stop driving','sürüşü durdur'],
+  set_drive_velocity:['c',S,'set drive velocity to {N#50} %','sürüş hızını % {N} yap'],set_turn_velocity:['c',S,'set turn velocity to {N#50} %','dönüş hızını % {N} yap'],set_drive_stopping:['c',S,'set drive stopping to {F:fren}','sürüş duruşunu {F} yap'],set_drive_timeout:['c',S,'set drive timeout to {N#1} seconds','sürüş zaman aşımını {N} saniye yap'],set_drive_heading:['c',S,'set drive heading to {N#0} degrees','sürüş yönünü {N} derece yap'],set_drive_rotation:['c',S,'set drive rotation to {N#0} degrees','sürüş dönüş açısını {N} derece yap'],
+  drive_is_done:['b',S,'drive is done?','sürüş bitti mi?'],drive_is_moving:['b',S,'drive is moving?','sürüş hareket ediyor mu?'],drive_heading:['n',S,'drive heading in degrees','sürüş yönü (derece)'],drive_rotation:['n',S,'drive rotation in degrees','sürüş dönüş açısı (derece)'],drive_velocity:['n',S,'drive velocity in %','sürüş hızı (%)'],drive_current:['n',S,'drive current in %','sürüş akımı (%)'],
+  spin:['c',S,'spin {M:motor} {Y:kol}','{M} motorunu {Y} döndür'],spin_for:['c',S,'spin {M:motor} {Y:kol} for {N#90} {B:aci} {W!w}','{M} motorunu {Y} {N} {B} döndür {W}'],spin_to:['c',S,'spin {M:motor} to position {N#90} {B:aci} {W!w}','{M} motorunu {N} {B} konumuna döndür {W}'],stop_motor:['c',S,'stop {M:motor}','{M} motorunu durdur'],
+  set_motor_position:['c',S,'set {M:motor} position to {N#0} {B:aci}','{M} konumunu {N} {B} yap'],set_motor_velocity:['c',S,'set {M:motor} velocity to {N#50} %','{M} hızını % {N} yap'],set_motor_stopping:['c',S,'set {M:motor} stopping to {F:fren}','{M} duruşunu {F} yap'],set_motor_torque:['c',S,'set {M:motor} max torque to {N#50} %','{M} en yüksek torkunu % {N} yap'],set_motor_timeout:['c',S,'set {M:motor} timeout to {N#1} seconds','{M} zaman aşımını {N} saniye yap'],
+  motor_is_done:['b',S,'{M:motor} is done?','{M} bitti mi?'],motor_is_spinning:['b',S,'{M:motor} is spinning?','{M} dönüyor mu?'],motor_position:['n',S,'{M:motor} position in {B:aci}','{M} konumu ({B})'],motor_velocity:['n',S,'{M:motor} velocity in %','{M} hızı (%)'],motor_current:['n',S,'{M:motor} current in %','{M} akımı (%)'],
+  crash:['b',A,'detected crash?','çarpışma algılandı mı?'],acceleration:['n',A,'acceleration of {E:eksen} axis in g','{E} ekseninde ivme (g)'],
+  energize:['c',M,'energize {M:mik} to {D:mikd}','{M} gücünü {D} yap'],
+  set_bumper:['c',L,'set {M:led} to {R:ledr}','{M} ışığını {R} yap'],set_bumper_brightness:['c',L,'set {M:led} brightness to {N#50} %','{M} parlaklığını % {N} yap'],bumper:['b',L,'{M:led} pressed?','{M} basılı mı?'],
+  eye_light:['c',A,'set eye light {D:ac}','göz ışığını {D}'],eye_range:['c',A,'set eye to {D:menzil} range','göz menzilini {D} yap'],eye_power:['c',A,'set eye light power to {N#50} %','göz ışığı gücünü % {N} yap'],eye_found:['b',A,'eye found an object?','göz nesne buldu mu?'],eye_detects:['b',A,'eye detects {R:renk} ?','göz {R} algılıyor mu?'],eye_brightness:['n',A,'eye brightness in %','göz parlaklığı (%)'],eye_hue:['n',A,'eye hue in degrees','göz renk tonu (derece)'],
+  print:['c',P,'print {T$VEXcode} {W!s}','{T} yazdır {W}'],precision:['c',P,'set print precision to {D:duy}','yazdırma duyarlılığını {D} yap'],clear_rows:['c',P,'clear all rows','tüm satırları temizle'],next_row:['c',P,'set cursor to next row','imleci sonraki satıra al'],print_color:['c',P,'set print color {R:yazr}','yazı rengini {R} yap'],
+  wait:['c',K,'wait {N#1} seconds','{N} saniye bekle'],wait_until:['c',K,'wait until {K?}','{K} olana kadar bekle'],repeat:['c',K,'repeat {N#10} {D>}','{N} kez tekrarla {D>}'],forever:['u',K,'forever {D>}','sürekli tekrarla {D>}'],repeat_until:['c',K,'repeat until {K?} {D>}','{K} olana kadar tekrarla {D>}'],while:['c',K,'while {K?} {D>}','{K} iken tekrarla {D>}'],
+  if:['c',K,'if {K?} then {D>}','eğer {K} ise {D>}'],if_else:['c',K,'if {K?} then {D>} else {E>}','eğer {K} ise {D>} değilse {E>}'],if_elseif:['c',K],break:['c',K,'break','döngüden çık'],stop_project:['u',K,'stop project','projeyi durdur'],
+  reset_timer:['c',A,'reset timer','zamanlayıcıyı sıfırla'],timer:['n',A,'timer in seconds','zamanlayıcı (saniye)'],
+  when_started:['h',O,'when started','başladığında'],when_bumper:['h',O,'when {M:led} {D:bas}','{M} {D}'],when_timer:['h',O,'when timer > {N#1} seconds','zamanlayıcı > {N} saniye olunca'],when_receive:['h',O,'when I receive {E@Event}','{E} haberini alınca'],broadcast:['c',O,'broadcast {E@Event}','{E} haberini sal'],broadcast_wait:['c',O,'broadcast {E@Event} and wait','{E} haberini sal ve bekle'],
+  math:['n',I,'{A#0} {O:islem} {B#0}','{A} {O} {B}'],compare:['b',I,'{A#0} {O:kars} {B#50}','{A} {O} {B}'],and_or:['b',I,'{A?} {O:veya} {B?}','{A} {O} {B}'],not:['b',I,'not {A?}','{A} değil'],range:['b',I,'{A#0} {O:aralik} {B#0} {Q:aralik} {C#0}','{A} {O} {B} {Q} {C}'],random:['n',I,'pick random {A#1} to {B#10}','{A} ile {B} arasında rastgele sayı'],round:['n',I,'round {A#0} to {B#0} decimal places','{A} sayısını {B} ondalığa yuvarla'],func:['n',I,'{O:fonk} of {A#0}','{O} ( {A} )'],remainder:['n',I,'remainder of {A#0} / {B#0}','{A} / {B} bölümünden kalan'],
+  join:['n',I,'join {A$apple} {B$banana}','{A} ile {B} birleştir'],letter:['n',I,'letter {A#1} of {B$apple}','{B} yazısının {A}. harfi'],length:['n',I,'length of {A$apple}','{A} uzunluğu'],contains:['b',I,'{A$apple} contains {B$a} ?','{A} içinde {B} var mı?'],convert:['n',I,'convert {A#0} to {T:tip}','{A} değerini {T} yap'],
+  var:['n',D,'{V@}','{V}'],set_var:['c',D,'set {V@} to {N#1}','{V} değerini {N} yap'],change_var:['c',D,'change {V@} by {N#1}','{V} değerini {N} artır'],bool:['b',D,'{V@Boolean}','{V}'],set_bool:['c',D,'set {V@Boolean} to {K?}','{V} değerini {K} yap'],truth:['b',I,'{D:dogru}','{D}'],
+  comment:['c',Y,'{T}','{T}']};
+// soldaki gruplar ve blokların sırası; '-' başlık, '' boşluk
+export const GRUP=[
+  ['Drivetrain','Aktarma',S,['-Drivetrain - Actions|Aktarma - Hareket','drive','drive_for','drive_until','','turn','turn_for','turn_to_heading','turn_to_rotation','','stop_driving','-Drivetrain - Settings|Aktarma - Ayarlar','set_drive_velocity','set_turn_velocity','set_drive_stopping','set_drive_timeout','set_drive_heading','set_drive_rotation','-Drivetrain - Values|Aktarma - Değerler','drive_is_done','drive_is_moving','drive_heading','drive_rotation','drive_velocity','drive_current']],
+  ['Motion','Motor',S,['-Motion - Actions|Motor - Hareket','spin','spin_for','spin_to','stop_motor','-Motion - Settings|Motor - Ayarlar','set_motor_position','set_motor_velocity','set_motor_stopping','set_motor_torque','set_motor_timeout','-Motion - Values|Motor - Değerler','motor_is_done','motor_is_spinning','motor_position','motor_velocity','motor_current']],
+  ['Inertial','Atalet',A,['-Inertial|Atalet','crash','acceleration']],['Magnet','Mıknatıs',M,['-Magnet|Mıknatıs','energize']],['LED','LED',L,['-LED|LED','set_bumper','set_bumper_brightness','bumper']],
+  ['Eye','Göz',A,['-Eye|Göz','eye_light','eye_range','eye_power','eye_found','eye_detects','eye_brightness','eye_hue']],['Console','Konsol',P,['-Console|Konsol','print','precision','clear_rows','next_row','print_color']],
+  ['Logic','Mantık',K,['-Logic - Control|Mantık - Kontrol','wait','wait_until','','repeat','forever','repeat_until','while','','if','if_else','if_elseif','','break','stop_project','-Logic - Timer|Mantık - Zamanlayıcı','reset_timer','timer','-Logic - Events|Mantık - Olaylar','when_started','when_bumper','when_timer','when_receive','broadcast','broadcast_wait','+Event','-Logic - Operators|Mantık - İşlemler','math','compare','range','and_or','not','','random','round','func','remainder','','join','letter','length','contains','convert',
+    '-Logic - Variables|Mantık - Değişkenler','+','var','set_var','change_var','+Boolean','bool','set_bool','truth','-Logic - My Blocks|Mantık - Bloklarım','*','-Logic - Comments|Mantık - Açıklama','comment']]];
+
+const parca=s=>s.split(/(\{[^}]*\})/).filter(x=>x.trim());
+const cozum=t=>/^\{([A-Z]+)([:#$?>!@*]?)([^}]*)\}$/.exec(t);
+// blok içindeki sayı ve yazı kutuları (paletteki varsayılan değerler)
+export function golge(ad){const g={};for(const t of parca(BLOK[ad]?.[2]||'')){const m=cozum(t);if(m&&(m[2]==='#'||m[2]==='$'))g[m[1]]={shadow:m[2]==='#'?{type:'num',fields:{NUM:+m[3]}}:{type:'txt',fields:{TEXT:m[3]}}}}return g}
+
+export function tanimla(B,dil,motorlar){const j=dil==='tr'?2:1,sec=l=>(l==='motor'?motorlar():LISTE[l]).map(o=>[o[j],o[0]]);
+  // ▶ : "ve bekleme" eki (VEXcode'daki gibi dokununca açılır)
+  class Ek extends B.Field{constructor(v,t){super(v??false);this.t=t;this.SERIALIZABLE=true;this.CURSOR='pointer'}
+    getText_(){return this.getValue()?{w:['and don’t wait ◀','ve bekleme ◀'],s:['and set cursor to next row ◀','ve sonraki satıra geç ◀']}[this.t][j-1]:'▶'}
+    doClassValidation_(v){return v===true||v==='true'||v==='TRUE'}showEditor_(){this.setValue(!this.getValue())}}
+  const tema=B.Theme.defineTheme('go'+dil,{name:'go'+dil,base:B.Themes.Zelos,fontStyle:{family:'Segoe UI, Roboto, Arial, sans-serif',weight:'700',size:12},startHats:true});
+  const kutu=(tip,alan)=>{B.Blocks[tip]={init(){this.appendDummyInput().appendField(alan(),tip==='num'?'NUM':'TEXT');this.setOutput(true,null);this.setColour('#ffffff')}}};
+  kutu('num',()=>new B.FieldNumber(0));kutu('txt',()=>new B.FieldTextInput(''));
+  for(const ad in BLOK){const[b,renk,en,tr]=BLOK[ad];if(ad==='if_elseif'||ad==='comment')continue;const tur={};for(const t of parca(en)){const m=cozum(t);if(m)tur[m[1]]=m}
+    B.Blocks[ad]={init(){let bek=[];const ekle=i=>{for(const f of bek)i.appendField(...f);bek=[];return i};
+      for(const t of parca(dil==='tr'?tr:en)){const m0=cozum(t);if(!m0){bek.push([t.trim()]);continue}const m=tur[m0[1]],[,n,c,x]=m;
+        if(c===':')bek.push([new B.FieldDropdown(()=>sec(x)),n]);else if(c==='!')bek.push([new Ek(false,x),n]);else if(c==='@')bek.push([new B.FieldVariable(x==='Event'?'my_event':x==='Boolean'?'myBoolean':'myVariable',null,[x],x),n]);
+        else if(c==='>'){if(bek.length)ekle(this.appendDummyInput());this.appendStatementInput(n)}else ekle(this.appendValueInput(n)).setCheck(c==='?'?'Boolean':null)}
+      if(bek.length)ekle(this.appendDummyInput());this.setInputsInline(true);this.setColour(renk);
+      if(b==='c'||b==='u')this.setPreviousStatement(true);if(b==='c'||b==='h')this.setNextStatement(true);if(b==='h')this.hat='cap';if(b==='b')this.setOutput(true,'Boolean');if(b==='n')this.setOutput(true,null)}}}
+  B.Blocks.comment={init(){this.appendDummyInput().appendField(new B.FieldTextInput(dil==='tr'?'açıklama':'comment'),'T');this.setPreviousStatement(true);this.setNextStatement(true);this.setColour(Y)}};
+  const s=dil==='tr'?['eğer','ise','değilse eğer','değilse']:['if','then','else if','else'];
+  B.Blocks.if_elseif={n:1,init(){this.appendValueInput('K0').setCheck('Boolean').appendField(s[0]);this.appendDummyInput().appendField(s[1]);this.appendStatementInput('D0');this.n=0;this.boy(1);this.setInputsInline(true);this.setPreviousStatement(true);this.setNextStatement(true);this.setColour(K)},
+    boy(n){if(this.getInput('SON')){this.removeInput('SON')}const son=this.getInput('E')?.connection.targetConnection;if(this.getInput('E'))this.removeInput('E');
+      while(this.n<n){const i=++this.n;this.appendValueInput('K'+i).setCheck('Boolean').appendField(s[2]);this.appendDummyInput('T'+i).appendField(s[1]);this.appendStatementInput('D'+i)}
+      while(this.n>n){for(const a of 'KTD')this.removeInput(a+this.n);this.n--}
+      const i=this.appendDummyInput('SON').appendField(s[3]),dug=(t,d)=>{const f=new B.FieldLabel(' '+t+' ');f.setClass('b-arti');f.EDITABLE=false;f.setOnClick?.(()=>0);i.appendField(f,'x'+t);const g=()=>{const r=f.getSvgRoot?.();if(!r)return;r.style.cursor='pointer';r.addEventListener('pointerdown',e=>{if(this.isInFlyout)return;e.stopPropagation();const o=JSON.stringify(this.saveExtraState());this.boy(this.n+d);B.Events.fire(new(B.Events.get(B.Events.BLOCK_CHANGE))(this,'mutation',null,o,JSON.stringify(this.saveExtraState())))})};queueMicrotask(g)};
+      dug('+',1);if(this.n>1)dug('−',-1);this.appendStatementInput('E');if(son)this.getInput('E').connection.connect(son)},
+    saveExtraState(){return{n:this.n}},loadExtraState(x){this.boy(Math.max(1,Math.min(20,x.n|0)))}};
+  return tema}
